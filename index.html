@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buah Segar Seruyan</title>
+
+    <!-- Font Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        jakarta: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FCF9F2',
+                            100: '#F7F2E8',
+                            200: '#EFE6D5',
+                            300: '#E2D4BA',
+                        },
+                        sage: {
+                            600: '#2D6A4F',
+                            700: '#1B4332',
+                            100: '#D8F3DC',
+                        },
+                        citrus: {
+                            500: '#D97706',
+                            600: '#B45309',
+                            100: '#FEF3C7',
+                        },
+                        ink: {
+                            900: '#241F1A',
+                            600: '#645A4F',
+                        }
+                    },
+                    boxShadow: {
+                        'bento': '0 4px 20px rgba(36, 31, 26, 0.05)',
+                        'bento-hover': '0 14px 36px rgba(45, 106, 79, 0.12)',
+                        'pill': '0 10px 30px rgba(36, 31, 26, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- GSAP + ScrollTrigger & Lenis Smooth Scroll -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+
+    <style>
+        /* Reset & Base */
+        html, body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background-color: #F7F2E8;
+            color: #241F1A;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar Cream */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F7F2E8; }
+        ::-webkit-scrollbar-thumb { background: #D2C3A8; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2D6A4F; }
+
+        /* Floating Pill Navbar Shrink Effect */
+        #navbar-pill {
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.35s ease,
+                        box-shadow 0.35s ease,
+                        border-radius 0.35s ease;
+        }
+        #navbar-pill.is-scrolled {
+            transform: translateY(-4px) scale(0.92);
+            padding-top: 0.45rem;
+            padding-bottom: 0.45rem;
+            padding-left: 0.85rem;
+            padding-right: 0.85rem;
+            background-color: rgba(255, 253, 248, 0.88);
+            box-shadow: 0 12px 32px rgba(36, 31, 26, 0.12);
+        }
+
+        /* Motion Card Micro-interaction */
+        .bento-card {
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 36px rgba(45, 106, 79, 0.11);
+            border-color: #D2C3A8;
+        }
+
+        /* Skeleton Shimmer Effect (Cream-Beige) */
+        .skeleton {
+            position: relative;
+            overflow: hidden;
+            background-color: #EFE6D5;
+        }
+        .skeleton::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(
+                90deg,
+                rgba(255, 253, 248, 0) 0%,
+                rgba(255, 253, 248, 0.65) 50%,
+                rgba(255, 253, 248, 0) 100%
+            );
+            animation: shimmer 1.4s infinite;
+        }
+        @keyframes shimmer {
+            100% { transform: translateX(100%); }
+        }
+
+        /* Marquee Animation */
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            gap: 0.85rem;
+            animation: marqueeScroll 28s linear infinite;
+        }
+        .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+        @keyframes marqueeScroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* Page Transition */
+        .page-section {
+            display: none;
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        /* Mobile Drawer */
+        #mobile-drawer {
+            transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #mobile-drawer.hidden-drawer {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-10px) scale(0.97);
+        }
+
+        /* Smooth Button Tap */
+        .btn-motion {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-motion:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sage-600 selection:text-white">
+
+    <!-- ============================================================
+         FLOATING PILL NAVBAR (Mengecil smooth saat di-scroll)
+         ============================================================ -->
+    <div class="fixed top-4 left-0 right-0 z-50 flex flex-col items-center px-4 pointer-events-none">
+        <nav id="navbar-pill" class="pointer-events-auto flex items-center justify-between gap-2 md:gap-6 px-4 py-2.5 md:px-5 md:py-3 rounded-full bg-[#FFFDF8]/80 backdrop-blur-xl border border-cream-300/80 shadow-pill w-full max-w-4xl">
+            <!-- Brand -->
+            <button onclick="navigate('beranda')" class="flex items-center gap-2 text-left shrink-0 btn-motion">
+                <span class="w-8 h-8 rounded-full bg-sage-600 text-white flex items-center justify-center text-base shadow-sm">🍍</span>
+                <span class="font-extrabold text-sm md:text-base tracking-tight text-ink-900">Buah Segar <span class="text-sage-600 hidden sm:inline">Seruyan</span></span>
+            </button>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center gap-1 bg-cream-100/80 p-1 rounded-full border border-cream-200">
+                <button data-nav="beranda" onclick="navigate('beranda')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 bg-sage-600 text-white shadow-sm">Beranda</button>
+                <button data-nav="daftar" onclick="navigate('daftar')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 text-ink-600 hover:text-ink-900">Daftar Buah</button>
+                <button data-nav="katalog" onclick="navigate('katalog')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 text-ink-600 hover:text-ink-900">Katalog</button>
+                <button data-nav="kontak" onclick="navigate('kontak')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 text-ink-600 hover:text-ink-900">Kontak</button>
+            </div>
+
+            <!-- Right CTA & Mobile Hamburger -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleCart()" aria-label="Buka Keranjang" class="relative inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full bg-cream-100 hover:bg-cream-200 border border-cream-300 text-ink-900 btn-motion">
+                    <span class="text-base">🛒</span>
+                    <span id="cart-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-citrus-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm">0</span>
+                </button>
+                <button id="menu-toggle" onclick="toggleMobileMenu()" aria-label="Buka Menu" class="md:hidden w-9 h-9 rounded-full bg-cream-100 border border-cream-300 flex items-center justify-center text-ink-900 btn-motion">
+                    <svg id="icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg id="icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Mobile Dropdown Drawer -->
+        <div id="mobile-drawer" class="pointer-events-auto hidden-drawer md:hidden mt-2 w-full max-w-sm bg-[#FFFDF8]/95 backdrop-blur-xl border border-cream-300 rounded-3xl p-3 shadow-pill flex flex-col gap-1">
+            <button data-nav-mobile="beranda" onclick="navigate('beranda'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold bg-sage-600 text-white">Beranda</button>
+            <button data-nav-mobile="daftar" onclick="navigate('daftar'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold text-ink-900 hover:bg-cream-100">Daftar Buah</button>
+            <button data-nav-mobile="katalog" onclick="navigate('katalog'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold text-ink-900 hover:bg-cream-100">Katalog</button>
+            <button data-nav-mobile="kontak" onclick="navigate('kontak'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold text-ink-900 hover:bg-cream-100">Kontak</button>
+        </div>
+    </div>
+
+    <!-- Spacer agar konten tidak tertutup navbar floating -->
+    <div class="h-24 md:h-28"></div>
+
+    <!-- ============================================================
+         MAIN CONTAINER (Multi-View Bento Grid)
+         ============================================================ -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+
+        <!-- Universal Skeleton Shimmer Overlay untuk Semua Halaman -->
+        <div id="page-skeleton" class="hidden"></div>
+
+        <!-- ========================================================
+             HALAMAN 1: BERANDA (Bento Grid Layout)
+             ======================================================== -->
+        <section id="page-beranda" class="page-section active">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5">
+
+                <!-- Hero Bento Card (Span 8) -->
+                <div class="gsap-reveal bento-card md:col-span-8 bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-7 sm:p-10 shadow-bento relative overflow-hidden flex flex-col justify-between min-h-[320px]">
+                    <div class="absolute -right-8 -top-8 w-52 h-52 rounded-full bg-cream-200/60 blur-2xl pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-100 text-sage-700 text-xs font-bold tracking-wide mb-5">
+                            <span class="w-2 h-2 rounded-full bg-sage-600 animate-pulse"></span>
+                            100% Segar dari Kebun Lokal Seruyan
+                        </span>
+                        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-ink-900 mb-4">
+                            BUAH SEGAR <span class="text-sage-600">SERUYAN</span>
+                        </h1>
+                        <p class="text-ink-600 text-sm sm:text-base max-w-lg leading-relaxed">
+                            Buah-buahan segar, berkualitas premium, dipetik langsung dari kebun pilihan dengan harga yang ramah di kantong.
+                        </p>
+                    </div>
+                    <div class="relative z-10 flex flex-wrap gap-3 mt-8">
+                        <button onclick="navigate('katalog')" class="btn-motion px-6 py-3 rounded-full bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-sm">
+                            🛒 Belanja Sekarang
+                        </button>
+                        <button onclick="navigate('pemesanan')" class="btn-motion px-6 py-3 rounded-full bg-cream-100 hover:bg-cream-200 text-ink-900 border border-cream-300 font-bold text-sm">
+                            Cara Pemesanan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Promo Bento Card (Span 4) -->
+                <div class="gsap-reveal bento-card md:col-span-4 bg-gradient-to-br from-citrus-500 to-citrus-600 text-white rounded-[28px] p-7 shadow-bento flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute right-4 bottom-2 text-7xl opacity-20 select-none pointer-events-none">🥭</div>
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-bold mb-4">PROMO SPESIAL</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight mb-2">Diskon 10% Setiap Sabtu!</h2>
+                        <p class="text-white/90 text-sm">Beli minimal 3 kg buah favoritmu dan nikmati potongan langsung di toko atau pesan online.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-white/20 flex items-center justify-between text-xs font-semibold">
+                        <span>Senin – Sabtu</span>
+                        <span>08.00 – 17.00 WIB</span>
+                    </div>
+                </div>
+
+                <!-- Info Terbaru Bento Card (Span 5) -->
+                <div class="gsap-reveal bento-card md:col-span-5 bg-cream-50 border border-cream-300/80 rounded-[28px] p-6 sm:p-7 shadow-bento">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-citrus-600">Info Terbaru</span>
+                        <span class="text-2xl">🍉</span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-ink-900 mb-2">Durian &amp; Nangka Baru Tiba!</h3>
+                    <p class="text-sm text-ink-600 leading-relaxed mb-4">
+                        Baru saja dipetik dari kebun hari ini. Stok terbatas ya, jangan lupa mampir atau pesan cepat lewat formulir online kami.
+                    </p>
+                    <button onclick="navigate('daftar')" class="text-sm font-bold text-sage-600 hover:underline btn-motion">
+                        Cek harga &amp; stok →
+                    </button>
+                </div>
+
+                <!-- Keunggulan Bento Card (Span 7) -->
+                <div class="gsap-reveal bento-card md:col-span-7 bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-6 sm:p-7 shadow-bento">
+                    <h3 class="text-lg font-extrabold text-ink-900 mb-4">Keunggulan Buah Kami</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-cream-100/70 border border-cream-200">
+                            <span class="w-8 h-8 rounded-full bg-sage-100 text-sage-700 flex items-center justify-center font-bold shrink-0">✓</span>
+                            <div>
+                                <p class="font-bold text-sm text-ink-900">Segar &amp; Baru Dipetik</p>
+                                <p class="text-xs text-ink-600">Langsung dari petani lokal.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-cream-100/70 border border-cream-200">
+                            <span class="w-8 h-8 rounded-full bg-sage-100 text-sage-700 flex items-center justify-center font-bold shrink-0">✓</span>
+                            <div>
+                                <p class="font-bold text-sm text-ink-900">Harga Terjangkau</p>
+                                <p class="text-xs text-ink-600">Kualitas terbaik, harga ramah.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-cream-100/70 border border-cream-200">
+                            <span class="w-8 h-8 rounded-full bg-sage-100 text-sage-700 flex items-center justify-center font-bold shrink-0">✓</span>
+                            <div>
+                                <p class="font-bold text-sm text-ink-900">Buah Lokal Seruyan</p>
+                                <p class="text-xs text-ink-600">Dukung hasil bumi daerah.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-cream-100/70 border border-cream-200">
+                            <span class="w-8 h-8 rounded-full bg-sage-100 text-sage-700 flex items-center justify-center font-bold shrink-0">✓</span>
+                            <div>
+                                <p class="font-bold text-sm text-ink-900">Pesan Online Mudah</p>
+                                <p class="text-xs text-ink-600">Ambil di toko atau diantar.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lokasi Bento Card (Span 12) -->
+                <div class="gsap-reveal bento-card md:col-span-12 bg-sage-700 text-white rounded-[28px] p-6 sm:p-8 shadow-bento flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sage-100/80">Lokasi Toko Kami</span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold mt-1">Jl. A. Yani, Kuala Pembuang II</h3>
+                        <p class="text-sm text-sage-100/90 mt-1">Kecamatan Seruyan Hilir, Kabupaten Seruyan, Kalimantan Tengah</p>
+                    </div>
+                    <button onclick="navigate('kontak')" class="btn-motion shrink-0 px-6 py-3 rounded-full bg-cream-50 text-sage-700 font-bold text-sm shadow-sm">
+                        Hubungi Kami →
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================
+             HALAMAN 2: DAFTAR BUAH (Marquee + Tabel Bento)
+             ======================================================== -->
+        <section id="page-daftar" class="page-section">
+            <div class="text-center mb-8 gsap-reveal">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-ink-900">Daftar Buah</h2>
+                <p class="text-ink-600 text-sm sm:text-base mt-2">Daftar lengkap harga dan ketersediaan buah segar di toko kami.</p>
+            </div>
+
+            <!-- Marquee Bento -->
+            <div class="gsap-reveal bento-card bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] py-6 mb-5 shadow-bento overflow-hidden">
+                <p class="text-center text-xs font-bold uppercase tracking-widest text-sage-600 mb-4">Aneka Buah-Buahan Segar</p>
+                <div class="marquee-wrap overflow-hidden">
+                    <div class="marquee-track" id="marquee-track"></div>
+                </div>
+            </div>
+
+            <!-- Tabel Bento -->
+            <div class="gsap-reveal bento-card bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] overflow-hidden shadow-bento">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[520px]">
+                        <thead>
+                            <tr class="bg-cream-100 border-b border-cream-300 text-xs uppercase tracking-wider text-ink-600">
+                                <th class="py-4 px-6 font-bold">No</th>
+                                <th class="py-4 px-6 font-bold">Nama Buah</th>
+                                <th class="py-4 px-6 font-bold">Harga</th>
+                                <th class="py-4 px-6 font-bold">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-buah-body" class="divide-y divide-cream-200 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             HALAMAN 3: KATALOG PRODUK (Bento Grid + Skeleton Shimmer)
+             ======================================================== -->
+        <section id="page-katalog" class="page-section">
+            <div class="mb-7 gsap-reveal">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-ink-900">Katalog Produk</h2>
+                <p class="text-ink-600 text-sm sm:text-base mt-1">Pilih buah favoritmu, tambahkan ke keranjang, atau pesan langsung secara online.</p>
+            </div>
+
+            <!-- Container Katalog (Bento Grid) -->
+            <div id="katalog-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5"></div>
+        </section>
+
+        <!-- ========================================================
+             HALAMAN 4: PEMESANAN (Bento Form)
+             ======================================================== -->
+        <section id="page-pemesanan" class="page-section">
+            <div class="text-center mb-8 gsap-reveal">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-ink-900">Formulir Pemesanan</h2>
+                <p class="text-ink-600 text-sm sm:text-base mt-2">Isi data di bawah ini dengan lengkap untuk memesan buah segar.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Form Bento (Span 8) -->
+                <form id="order-form" onsubmit="handleOrderSubmit(event)" style="transform: none;" class="lg:col-span-8 bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-6 sm:p-8 shadow-bento relative z-20">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="relative z-10">
+                            <label class="block text-xs font-bold text-ink-600 uppercase tracking-wider mb-1.5" for="nama">Nama Lengkap</label>
+                            <input type="text" id="nama" required placeholder="Nama Anda" class="relative z-20 pointer-events-auto w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-sm focus:outline-none focus:border-sage-600 focus:ring-2 focus:ring-sage-600/20 transition">
+                        </div>
+                        <div class="relative z-10">
+                            <label class="block text-xs font-bold text-ink-600 uppercase tracking-wider mb-1.5" for="alamat">Alamat Pengiriman</label>
+                            <input type="text" id="alamat" required placeholder="Alamat lengkap" class="relative z-20 pointer-events-auto w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-sm focus:outline-none focus:border-sage-600 focus:ring-2 focus:ring-sage-600/20 transition">
+                        </div>
+                        <div class="relative z-10">
+                            <label class="block text-xs font-bold text-ink-600 uppercase tracking-wider mb-1.5" for="email">Email</label>
+                            <input type="email" id="email" required placeholder="email@anda.com" class="relative z-20 pointer-events-auto w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-sm focus:outline-none focus:border-sage-600 focus:ring-2 focus:ring-sage-600/20 transition">
+                        </div>
+                        <div class="relative z-10">
+                            <label class="block text-xs font-bold text-ink-600 uppercase tracking-wider mb-1.5" for="hp">No HP / WhatsApp</label>
+                            <input type="tel" id="hp" required placeholder="08xxxxxxxxxx" class="relative z-20 pointer-events-auto w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-sm focus:outline-none focus:border-sage-600 focus:ring-2 focus:ring-sage-600/20 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-ink-600 uppercase tracking-wider mb-1.5" for="produk">Pilih Buah</label>
+                            <select id="produk" required class="w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-sm focus:outline-none focus:border-sage-600 focus:ring-2 focus:ring-sage-600/20 transition"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-ink-600 uppercase tracking-wider mb-1.5" for="jumlah">Jumlah (kg)</label>
+                            <input type="number" id="jumlah" min="1" max="50" value="1" required class="w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-sm focus:outline-none focus:border-sage-600 focus:ring-2 focus:ring-sage-600/20 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-ink-600 uppercase tracking-wider mb-1.5" for="tanggal">Tanggal Pengambilan</label>
+                            <input type="date" id="tanggal" required class="w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-sm focus:outline-none focus:border-sage-600 focus:ring-2 focus:ring-sage-600/20 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-ink-600 uppercase tracking-wider mb-1.5" for="buktibayar">Bukti Bayar</label>
+                            <input type="file" id="buktibayar" class="w-full px-4 py-2.5 rounded-2xl bg-cream-50 border border-cream-300 text-xs focus:outline-none focus:border-sage-600 transition">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-ink-600 uppercase tracking-wider mb-1.5" for="pesan">Pesan / Catatan</label>
+                            <textarea id="pesan" rows="3" placeholder="Tulis catatan tambahan..." class="w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-sm focus:outline-none focus:border-sage-600 focus:ring-2 focus:ring-sage-600/20 transition resize-y"></textarea>
+                        </div>
+                        <div class="sm:col-span-2 flex flex-wrap items-center gap-5 pt-1 text-sm">
+                            <span class="font-bold text-ink-900 text-xs uppercase tracking-wider">Metode:</span>
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-ink-600">
+                                <input type="radio" name="metode" value="ambil" required class="accent-sage-600 w-4 h-4"> Ambil di Toko
+                            </label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-ink-600">
+                                <input type="radio" name="metode" value="antar" class="accent-sage-600 w-4 h-4"> Diantar
+                            </label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-ink-600 sm:ml-auto">
+                                <input type="checkbox" id="promo" class="accent-sage-600 w-4 h-4"> Kirim info promo
+                            </label>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-3 mt-6 pt-5 border-t border-cream-200">
+                        <button type="submit" class="btn-motion px-7 py-3 rounded-full bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-sm">
+                            Pesan Sekarang
+                        </button>
+                        <button type="reset" class="btn-motion px-6 py-3 rounded-full bg-cream-100 hover:bg-cream-200 text-ink-600 border border-cream-300 font-bold text-sm">
+                            Hapus Pesanan
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Info Sidebar Bento (Span 4) -->
+                <div class="gsap-reveal lg:col-span-4 flex flex-col gap-4">
+                    <div class="bento-card bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-6 shadow-bento">
+                        <span class="text-2xl mb-3 block">🕐</span>
+                        <h3 class="font-extrabold text-lg text-ink-900 mb-2">Jam Operasional</h3>
+                        <p class="text-sm text-ink-600">Senin – Sabtu: 08.00 – 17.00 WIB</p>
+                        <p class="text-sm text-ink-600 mt-1">Minggu: Tutup</p>
+                    </div>
+                    <div class="bento-card bg-gradient-to-br from-citrus-500 to-citrus-600 text-white rounded-[28px] p-6 shadow-bento">
+                        <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">Promo Sabtu</span>
+                        <h3 class="font-extrabold text-xl mt-3 mb-1">Diskon 10%</h3>
+                        <p class="text-sm text-white/90">Berlaku untuk setiap pembelian minimal 3 kg buah pilihan Anda.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             HALAMAN 5: KONTAK (Bento Grid)
+             ======================================================== -->
+        <section id="page-kontak" class="page-section">
+            <div class="text-center mb-8 gsap-reveal">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-ink-900">Kontak Kami</h2>
+                <p class="text-ink-600 text-sm sm:text-base mt-2">Hubungi kami atau kunjungi toko secara langsung.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="gsap-reveal bento-card bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-7 shadow-bento">
+                    <div class="w-12 h-12 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center text-2xl mb-4">📍</div>
+                    <h3 class="font-extrabold text-lg text-ink-900 mb-2">Alamat Toko</h3>
+                    <p class="text-sm text-ink-600 leading-relaxed">Jl. A. Yani, Kuala Pembuang II<br>Kecamatan Seruyan Hilir<br>Kabupaten Seruyan, Kalimantan Tengah</p>
+                </div>
+
+                <div class="gsap-reveal bento-card bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-7 shadow-bento flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-citrus-100 text-citrus-600 flex items-center justify-center text-2xl mb-4">📞</div>
+                        <h3 class="font-extrabold text-lg text-ink-900 mb-2">Telepon / WhatsApp</h3>
+                        <p class="text-sm font-bold text-ink-900">0857-5210-7635</p>
+                        <p class="text-sm text-ink-600 mt-1">Pesan cepat langsung via WhatsApp.</p>
+                    </div>
+                    <a href="https://wa.me/6285752107635" target="_blank" class="btn-motion mt-5 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm">
+                        Chat WhatsApp →
+                    </a>
+                </div>
+
+                <div class="gsap-reveal bento-card bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-7 shadow-bento flex flex-col justify-between md:col-span-2 lg:col-span-1">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-cream-200 text-ink-900 flex items-center justify-center text-2xl mb-4">🌐</div>
+                        <h3 class="font-extrabold text-lg text-ink-900 mb-2">Media Sosial</h3>
+                        <p class="text-sm text-ink-600">Ikuti kami untuk update buah musiman dan promo terbaru setiap minggu.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-5">
+                        <a href="https://www.instagram.com" target="_blank" class="btn-motion px-4 py-2 rounded-full bg-cream-100 hover:bg-cream-200 border border-cream-300 text-xs font-bold text-ink-900">Instagram</a>
+                        <a href="https://www.facebook.com" target="_blank" class="btn-motion px-4 py-2 rounded-full bg-cream-100 hover:bg-cream-200 border border-cream-300 text-xs font-bold text-ink-900">Facebook</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============================================================
+         FOOTER
+         ============================================================ -->
+    <footer class="bg-sage-700 text-sage-100 py-10 px-4 mt-auto">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <p class="font-extrabold text-white text-base">🍍 Buah Segar Seruyan</p>
+                <p class="text-xs text-sage-100/80 mt-1">0857-5210-7635 | Jl. A. Yani, Kuala Pembuang II, Seruyan Hilir</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+                <a href="https://wa.me/6285752107635" target="_blank" class="px-4 py-1.5 rounded-full border border-white/25 text-xs font-semibold text-white hover:bg-citrus-500 hover:border-citrus-500 transition">WhatsApp</a>
+                <a href="https://www.instagram.com" target="_blank" class="px-4 py-1.5 rounded-full border border-white/25 text-xs font-semibold text-white hover:bg-citrus-500 hover:border-citrus-500 transition">Instagram</a>
+                <a href="https://www.facebook.com" target="_blank" class="px-4 py-1.5 rounded-full border border-white/25 text-xs font-semibold text-white hover:bg-citrus-500 hover:border-citrus-500 transition">Facebook</a>
+            </div>
+        </div>
+        <p class="text-center text-xs text-sage-100/60 mt-6">© 2026 Buah Segar Seruyan. All rights reserved.</p>
+    </footer>
+
+    <!-- ============================================================
+         CART DRAWER (Keranjang Belanja)
+         ============================================================ -->
+    <div id="cart-backdrop" onclick="toggleCart()" class="fixed inset-0 z-50 bg-ink-900/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-[#FFFDF8] border-l border-cream-300 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="flex items-center justify-between px-6 py-5 border-b border-cream-200">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">🛒</span>
+                <h3 class="font-extrabold text-lg text-ink-900">Keranjang Belanja</h3>
+            </div>
+            <button onclick="toggleCart()" aria-label="Tutup Keranjang" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 border border-cream-300 flex items-center justify-center text-ink-900 font-bold btn-motion">✕</button>
+        </div>
+
+        <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+        <div class="p-5 border-t border-cream-200 bg-cream-50/80 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-ink-600">Estimasi Total</span>
+                <span id="cart-total" class="text-lg font-extrabold text-sage-700">Rp0</span>
+            </div>
+            <button onclick="checkoutFromCart()" class="btn-motion w-full py-3 rounded-full bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-sm">
+                Lanjut ke Pemesanan →
+            </button>
+        </div>
+    </aside>
+
+    <!-- ============================================================
+         TOAST NOTIFICATION
+         ============================================================ -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-full bg-ink-900 text-white text-sm font-semibold shadow-pill flex items-center gap-2 opacity-0 pointer-events-none translate-y-4 transition-all duration-300">
+        <span id="toast-icon">✅</span>
+        <span id="toast-text">Pesan berhasil</span>
+    </div>
+
+    <!-- ============================================================
+         POPUP STRUK PEMBELIAN
+         ============================================================ -->
+    <div id="receipt-backdrop" onclick="closeReceipt()" class="fixed inset-0 z-[70] bg-ink-900/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <div id="receipt-modal" class="fixed inset-0 z-[71] flex items-center justify-center p-4 pointer-events-none opacity-0 scale-95 transition-all duration-300">
+        <div class="pointer-events-auto w-full max-w-md bg-[#FFFDF8] border border-cream-300 rounded-[28px] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Header Struk -->
+            <div class="bg-sage-700 text-white px-6 py-5 text-center relative">
+                <button onclick="closeReceipt()" aria-label="Tutup Struk" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm font-bold btn-motion">✕</button>
+                <div class="w-12 h-12 rounded-full bg-white/15 mx-auto flex items-center justify-center text-2xl mb-2">🧾</div>
+                <h3 class="font-extrabold text-lg">Pembelian Berhasil!</h3>
+                <p class="text-xs text-sage-100/85 mt-0.5">Terima kasih telah berbelanja di Buah Segar Seruyan</p>
+            </div>
+
+            <!-- Isi Struk -->
+            <div id="receipt-content" class="p-6 overflow-y-auto text-sm space-y-4">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="p-5 border-t border-cream-200 bg-cream-50/80 flex gap-2.5">
+                <button onclick="downloadReceipt()" class="btn-motion flex-1 py-3 rounded-full bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2">
+                    <span>⬇️</span> Download Struk
+                </button>
+                <button onclick="closeReceipt()" class="btn-motion px-5 py-3 rounded-full bg-cream-100 hover:bg-cream-200 text-ink-900 border border-cream-300 font-bold text-sm">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         SCRIPT: DATA, LENIS, GSAP, SKELETON & CART
+         ============================================================ -->
+    <script>
+        // Data Buah
+        const fruits = [
+            { name: 'Durian', price: 'Rp25.000/kg', status: 'Tersedia', badge: 'Best Seller', emoji: '🍈', image: 'assets/durian.jpg' },
+            { name: 'Nangka', price: 'Rp20.000/kg', status: 'Tersedia', badge: 'Stok Baru', emoji: '🥭', image: 'assets/nangka.jpg' },
+            { name: 'Pisang', price: 'Rp15.000/kg', status: 'Tersedia', badge: '', emoji: '🍌', image: 'assets/pisang.jpg' },
+            { name: 'Langsat', price: 'Rp25.000/kg', status: 'Stok Terbatas', badge: 'Musiman', emoji: '🍋', image: 'assets/langsat.jpg' },
+            { name: 'Semangka', price: 'Rp10.000/kg', status: 'Tersedia', badge: '', emoji: '🍉', image: 'assets/semangka.jpg' },
+            { name: 'Cempedak', price: 'Rp20.000/kg', status: 'Tersedia', badge: '', emoji: '🍈', image: 'assets/cempedak.jpg' },
+            { name: 'Jeruk', price: 'Rp20.000/kg', status: 'Tersedia', badge: '', emoji: '🍊', image: 'assets/jeruk.jpg' },
+            { name: 'Pepaya', price: 'Rp15.000/kg', status: 'Tersedia', badge: '', emoji: '🥭', image: 'assets/pepaya.jpg' },
+            { name: 'Rambai', price: 'Rp20.000/kg', status: 'Tersedia', badge: '', emoji: '🍇', image: 'assets/rambai.jpg' },
+            { name: 'Rambutan', price: 'Rp20.000/kg', status: 'Tersedia', badge: '', emoji: '🍒', image: 'assets/rambutan.jpg' },
+            { name: 'Anggur Merah', price: 'Rp70.000/kg', status: 'Tersedia', badge: '', emoji: '🍇', image: 'assets/anggurmerah.jpg' },
+            { name: 'Anggur Hijau', price: 'Rp90.000/kg', status: 'Tersedia', badge: '', emoji: '🍏', image: 'assets/anggurhijau.jpg' },
+            { name: 'Ceri', price: 'Rp55.000/kg', status: 'Tersedia', badge: '', emoji: '🍒', image: 'assets/ceri.jpg' },
+            { name: 'Apel', price: 'Rp40.000/kg', status: 'Tersedia', badge: '', emoji: '🍎', image: 'assets/apel.jpg' },
+            { name: 'Kiwi', price: 'Rp45.000/kg', status: 'Tersedia', badge: '', emoji: '🥝', image: 'assets/kiwi.jpg' },
+            { name: 'Naga', price: 'Rp25.000/kg', status: 'Tersedia', badge: '', emoji: '🐉', image: 'assets/naga.jpg' },
+            { name: 'Persik', price: 'Rp42.000/kg', status: 'Tersedia', badge: '', emoji: '🍑', image: 'assets/persik.jpg' },
+            { name: 'Pir', price: 'Rp40.000/kg', status: 'Sold Out', badge: 'Habis', emoji: '🍐', image: 'assets/pir.jpg' },
+        ];
+
+        // 1. Inisialisasi Lenis Smooth Scroll
+        const lenis = new Lenis({
+            duration: 1.1,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            prevent: (node) => Boolean(node && node.closest && node.closest('#order-form, #cart-drawer, #receipt-modal')),
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Integrasi GSAP ScrollTrigger dengan Lenis
+        gsap.registerPlugin(ScrollTrigger);
+        lenis.on('scroll', ScrollTrigger.update);
+
+        // 2. Floating Pill Navbar Shrink saat scroll
+        const navbarPill = document.getElementById('navbar-pill');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 40) {
+                navbarPill.classList.add('is-scrolled');
+            } else {
+                navbarPill.classList.remove('is-scrolled');
+            }
+        });
+
+        // 3. Animasi GSAP Reveal
+        function runReveal(containerSelector) {
+            const items = document.querySelectorAll(`${containerSelector} .gsap-reveal`);
+            gsap.killTweensOf(items);
+            gsap.fromTo(items,
+                { opacity: 0, y: 24, scale: 0.98 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    duration: 0.65,
+                    stagger: 0.06,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity'
+                }
+            );
+        }
+
+        // 4. Navigasi Halaman (Single-File Multi-View) dengan Skeleton Shimmer di Semua Halaman
+        function getSkeletonTemplate(pageId) {
+            if (pageId === 'beranda') {
+                return `
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5">
+                        <div class="md:col-span-8 bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-7 sm:p-10 shadow-bento min-h-[320px] flex flex-col justify-between">
+                            <div>
+                                <div class="skeleton h-7 w-52 rounded-full mb-6"></div>
+                                <div class="skeleton h-12 w-3/4 rounded-2xl mb-3"></div>
+                                <div class="skeleton h-4 w-full max-w-md rounded-full mb-2"></div>
+                                <div class="skeleton h-4 w-2/3 max-w-sm rounded-full"></div>
+                            </div>
+                            <div class="flex gap-3 mt-8">
+                                <div class="skeleton h-11 w-40 rounded-full"></div>
+                                <div class="skeleton h-11 w-36 rounded-full"></div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-4 bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-7 shadow-bento flex flex-col justify-between min-h-[320px]">
+                            <div>
+                                <div class="skeleton h-6 w-28 rounded-full mb-5"></div>
+                                <div class="skeleton h-8 w-5/6 rounded-xl mb-3"></div>
+                                <div class="skeleton h-4 w-full rounded-full mb-2"></div>
+                                <div class="skeleton h-4 w-3/4 rounded-full"></div>
+                            </div>
+                            <div class="skeleton h-4 w-full rounded-full mt-6"></div>
+                        </div>
+                        <div class="md:col-span-5 bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-7 shadow-bento">
+                            <div class="skeleton h-4 w-24 rounded-full mb-4"></div>
+                            <div class="skeleton h-6 w-3/4 rounded-xl mb-3"></div>
+                            <div class="skeleton h-4 w-full rounded-full mb-2"></div>
+                            <div class="skeleton h-4 w-5/6 rounded-full"></div>
+                        </div>
+                        <div class="md:col-span-7 bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-7 shadow-bento">
+                            <div class="skeleton h-6 w-48 rounded-xl mb-4"></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="skeleton h-20 rounded-2xl"></div>
+                                <div class="skeleton h-20 rounded-2xl"></div>
+                                <div class="skeleton h-20 rounded-2xl"></div>
+                                <div class="skeleton h-20 rounded-2xl"></div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-12 bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-7 shadow-bento flex flex-col sm:flex-row justify-between items-center gap-4">
+                            <div class="w-full sm:w-2/3">
+                                <div class="skeleton h-3 w-32 rounded-full mb-2"></div>
+                                <div class="skeleton h-7 w-72 max-w-full rounded-xl mb-2"></div>
+                                <div class="skeleton h-4 w-96 max-w-full rounded-full"></div>
+                            </div>
+                            <div class="skeleton h-11 w-36 rounded-full shrink-0"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (pageId === 'daftar') {
+                return `
+                    <div class="flex flex-col items-center mb-8">
+                        <div class="skeleton h-10 w-56 rounded-2xl mb-3"></div>
+                        <div class="skeleton h-4 w-80 max-w-full rounded-full"></div>
+                    </div>
+                    <div class="bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-6 mb-5 shadow-bento">
+                        <div class="skeleton h-4 w-48 rounded-full mx-auto mb-4"></div>
+                        <div class="flex gap-3 overflow-hidden">
+                            <div class="skeleton h-10 w-36 rounded-full shrink-0"></div>
+                            <div class="skeleton h-10 w-40 rounded-full shrink-0"></div>
+                            <div class="skeleton h-10 w-32 rounded-full shrink-0"></div>
+                            <div class="skeleton h-10 w-44 rounded-full shrink-0"></div>
+                            <div class="skeleton h-10 w-36 rounded-full shrink-0"></div>
+                        </div>
+                    </div>
+                    <div class="bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-6 shadow-bento space-y-3">
+                        <div class="skeleton h-10 w-full rounded-xl"></div>
+                        ${Array.from({ length: 6 }).map(() => `<div class="skeleton h-12 w-full rounded-xl"></div>`).join('')}
+                    </div>
+                `;
+            }
+
+            if (pageId === 'katalog') {
+                return `
+                    <div class="mb-7">
+                        <div class="skeleton h-10 w-60 rounded-2xl mb-3"></div>
+                        <div class="skeleton h-4 w-96 max-w-full rounded-full"></div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
+                        ${Array.from({ length: 8 }).map(() => `
+                            <div class="bg-[#FFFDF8] border border-cream-300/80 rounded-[24px] p-4 sm:p-5 shadow-bento">
+                                <div class="skeleton w-full aspect-square rounded-2xl mb-4"></div>
+                                <div class="skeleton h-4 w-2/3 rounded-full mb-2"></div>
+                                <div class="skeleton h-3 w-1/2 rounded-full mb-4"></div>
+                                <div class="skeleton h-9 w-full rounded-full"></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (pageId === 'pemesanan') {
+                return `
+                    <div class="flex flex-col items-center mb-8">
+                        <div class="skeleton h-10 w-64 rounded-2xl mb-3"></div>
+                        <div class="skeleton h-4 w-80 max-w-full rounded-full"></div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <div class="lg:col-span-8 bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-6 sm:p-8 shadow-bento">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                ${Array.from({ length: 8 }).map(() => `<div class="skeleton h-12 rounded-2xl"></div>`).join('')}
+                                <div class="sm:col-span-2 skeleton h-24 rounded-2xl"></div>
+                            </div>
+                            <div class="flex gap-3 mt-6">
+                                <div class="skeleton h-11 w-40 rounded-full"></div>
+                                <div class="skeleton h-11 w-28 rounded-full"></div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-4 flex flex-col gap-4">
+                            <div class="bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-6 shadow-bento space-y-3">
+                                <div class="skeleton h-8 w-8 rounded-xl"></div>
+                                <div class="skeleton h-6 w-40 rounded-xl"></div>
+                                <div class="skeleton h-4 w-full rounded-full"></div>
+                                <div class="skeleton h-4 w-5/6 rounded-full"></div>
+                                <div class="skeleton h-4 w-2/3 rounded-full"></div>
+                            </div>
+                            <div class="skeleton h-28 w-full rounded-[28px]"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Default: Kontak
+            return `
+                <div class="flex flex-col items-center mb-8">
+                    <div class="skeleton h-10 w-52 rounded-2xl mb-3"></div>
+                    <div class="skeleton h-4 w-72 max-w-full rounded-full"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    ${Array.from({ length: 3 }).map(() => `
+                        <div class="bg-[#FFFDF8] border border-cream-300/80 rounded-[28px] p-7 shadow-bento space-y-3">
+                            <div class="skeleton w-12 h-12 rounded-2xl mb-2"></div>
+                            <div class="skeleton h-6 w-40 rounded-xl"></div>
+                            <div class="skeleton h-4 w-full rounded-full"></div>
+                            <div class="skeleton h-4 w-3/4 rounded-full"></div>
+                            <div class="skeleton h-10 w-36 rounded-full mt-2"></div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        let navSkeletonTimer = null;
+
+        function navigate(pageId, preselectFruit = null) {
+            const skeletonEl = document.getElementById('page-skeleton');
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById(`page-${pageId}`);
+
+            // Update Desktop Nav
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === pageId) {
+                    btn.className = 'nav-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 bg-sage-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'nav-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 text-ink-600 hover:text-ink-900';
+                }
+            });
+
+            // Update Mobile Nav
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                if (btn.dataset.navMobile === pageId) {
+                    btn.className = 'mobile-nav-btn w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold bg-sage-600 text-white';
+                } else {
+                    btn.className = 'mobile-nav-btn w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold text-ink-900 hover:bg-cream-100';
+                }
+            });
+
+            if (preselectFruit) {
+                const select = document.getElementById('produk');
+                if (select) select.value = preselectFruit;
+            }
+
+            // Tampilkan skeleton shimmer sesuai halaman yang dipilih
+            clearTimeout(navSkeletonTimer);
+            skeletonEl.innerHTML = getSkeletonTemplate(pageId);
+            skeletonEl.classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lenis.scrollTo(0, { immediate: true });
+
+            navSkeletonTimer = setTimeout(() => {
+                skeletonEl.classList.add('hidden');
+                skeletonEl.innerHTML = '';
+                if (target) target.classList.add('active');
+                if (pageId === 'katalog') {
+                    renderKatalog(false);
+                }
+                runReveal(`#page-${pageId}`);
+            }, 520);
+        }
+
+        // 5. Mobile Drawer Toggle
+        function toggleMobileMenu() {
+            const drawer = document.getElementById('mobile-drawer');
+            const openIcon = document.getElementById('icon-open');
+            const closeIcon = document.getElementById('icon-close');
+            const isHidden = drawer.classList.contains('hidden-drawer');
+            drawer.classList.toggle('hidden-drawer', !isHidden);
+            openIcon.classList.toggle('hidden', isHidden);
+            closeIcon.classList.toggle('hidden', !isHidden);
+        }
+
+        // 6. Render Daftar Buah (Marquee + Tabel + Select Form)
+        function initData() {
+            // Marquee
+            const marqueeTrack = document.getElementById('marquee-track');
+            const marqueeHtml = fruits.map(f => `
+                <div class="shrink-0 flex items-center gap-2.5 px-4 py-2 rounded-full bg-cream-50 border border-cream-300 text-sm font-semibold text-ink-900 shadow-sm">
+                    <span>${f.emoji}</span>
+                    <span>${f.name}</span>
+                    <span class="text-xs font-bold text-citrus-600 bg-citrus-100 px-2.5 py-0.5 rounded-full">${f.price}</span>
+                </div>
+            `).join('');
+            marqueeTrack.innerHTML = marqueeHtml + marqueeHtml;
+
+            // Tabel
+            const tbody = document.getElementById('tabel-buah-body');
+            tbody.innerHTML = fruits.map((f, i) => {
+                let badgeClass = 'bg-sage-100 text-sage-700';
+                if (f.status === 'Stok Terbatas') badgeClass = 'bg-citrus-100 text-citrus-600';
+                if (f.status === 'Sold Out') badgeClass = 'bg-red-100 text-red-700';
+                return `
+                    <tr class="hover:bg-cream-50/80 transition">
+                        <td class="py-3.5 px-6 font-medium text-ink-600">${i + 1}</td>
+                        <td class="py-3.5 px-6 font-bold text-ink-900">${f.emoji} ${f.name}</td>
+                        <td class="py-3.5 px-6 font-bold text-citrus-600">${f.price}</td>
+                        <td class="py-3.5 px-6"><span class="inline-block px-3 py-1 rounded-full text-xs font-bold ${badgeClass}">${f.status}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Select Dropdown Pemesanan
+            const select = document.getElementById('produk');
+            select.innerHTML = fruits.map(f => `<option value="${f.name}">${f.name} (${f.price})</option>`).join('');
+        }
+
+        // 7. Render Katalog dengan Skeleton Shimmer
+        function renderKatalog(showSkeleton = false) {
+            const grid = document.getElementById('katalog-grid');
+            if (showSkeleton) {
+                grid.innerHTML = Array.from({ length: 8 }).map(() => `
+                    <div class="bg-[#FFFDF8] border border-cream-300/80 rounded-[24px] p-4 shadow-bento">
+                        <div class="skeleton w-full aspect-square rounded-2xl mb-4"></div>
+                        <div class="skeleton h-4 w-2/3 rounded-full mb-2"></div>
+                        <div class="skeleton h-3 w-1/2 rounded-full mb-4"></div>
+                        <div class="skeleton h-9 w-full rounded-full"></div>
+                    </div>
+                `).join('');
+            }
+
+            setTimeout(() => {
+                grid.innerHTML = fruits.map(f => `
+                    <div class="bento-card gsap-card bg-[#FFFDF8] border border-cream-300/80 rounded-[24px] p-4 sm:p-5 shadow-bento flex flex-col justify-between relative">
+                        ${f.badge ? `<span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${f.badge === 'Habis' ? 'bg-red-100 text-red-700' : 'bg-citrus-500 text-white'}">${f.badge}</span>` : ''}
+                        <div class="w-full aspect-square rounded-2xl bg-gradient-to-br from-cream-100 to-cream-200 flex items-center justify-center overflow-hidden mb-4">
+                            <img src="${f.image}" alt="${f.name}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                            <span class="hidden text-5xl sm:text-6xl">${f.emoji}</span>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-sm sm:text-base text-ink-900 truncate">${f.name}</h3>
+                            <p class="font-bold text-xs sm:text-sm text-citrus-600 mt-0.5 mb-3">${f.price}</p>
+                            <div class="flex gap-1.5">
+                                <button onclick="addToCart('${f.name}')" ${f.status === 'Sold Out' ? 'disabled' : ''} class="btn-motion flex-1 py-2.5 rounded-full text-xs font-bold ${f.status === 'Sold Out' ? 'bg-cream-200 text-ink-600 cursor-not-allowed' : 'bg-cream-100 hover:bg-cream-200 border border-cream-300 text-ink-900'}">
+                                    ${f.status === 'Sold Out' ? 'Habis' : '+ Keranjang'}
+                                </button>
+                                <button onclick="navigate('pemesanan', '${f.name}')" ${f.status === 'Sold Out' ? 'disabled' : ''} class="btn-motion px-3.5 py-2.5 rounded-full text-xs font-bold ${f.status === 'Sold Out' ? 'hidden' : 'bg-sage-600 hover:bg-sage-700 text-white'}">
+                                    Beli
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                gsap.fromTo('#katalog-grid .gsap-card',
+                    { opacity: 0, y: 20, scale: 0.96 },
+                    { opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.035, ease: 'power2.out', clearProps: 'transform' }
+                );
+            }, showSkeleton ? 650 : 0);
+        }
+
+        // 7b. Logika Keranjang Belanja
+        let cart = [];
+
+        function parsePrice(priceStr) {
+            return parseInt(priceStr.replace(/[^0-9]/g, ''), 10) || 0;
+        }
+
+        function formatRupiah(num) {
+            return 'Rp' + num.toLocaleString('id-ID');
+        }
+
+        function toggleCart() {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-backdrop');
+            const isClosed = drawer.classList.contains('translate-x-full');
+            drawer.classList.toggle('translate-x-full', !isClosed);
+            backdrop.classList.toggle('opacity-0', !isClosed);
+            backdrop.classList.toggle('pointer-events-none', !isClosed);
+            if (isClosed) renderCart();
+        }
+
+        function addToCart(fruitName) {
+            const fruit = fruits.find(f => f.name === fruitName);
+            if (!fruit || fruit.status === 'Sold Out') return;
+
+            const existing = cart.find(item => item.name === fruitName);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    name: fruit.name,
+                    price: fruit.price,
+                    unitPrice: parsePrice(fruit.price),
+                    emoji: fruit.emoji,
+                    image: fruit.image,
+                    qty: 1
+                });
+            }
+            updateCartBadge();
+            renderCart();
+            showToast(`${fruit.emoji} ${fruit.name} ditambahkan ke keranjang!`);
+        }
+
+        function updateCartQty(fruitName, delta) {
+            const item = cart.find(i => i.name === fruitName);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.name !== fruitName);
+            }
+            updateCartBadge();
+            renderCart();
+        }
+
+        function removeFromCart(fruitName) {
+            cart = cart.filter(i => i.name !== fruitName);
+            updateCartBadge();
+            renderCart();
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cart-badge');
+            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+            badge.textContent = totalQty;
+            badge.classList.toggle('hidden', totalQty === 0);
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-ink-600">
+                        <div class="text-5xl mb-3 opacity-60">🧺</div>
+                        <p class="font-bold text-ink-900">Keranjang masih kosong</p>
+                        <p class="text-xs mt-1">Yuk pilih buah segar dari katalog!</p>
+                    </div>
+                `;
+                totalEl.textContent = 'Rp0';
+                return;
+            }
+
+            let total = 0;
+            container.innerHTML = cart.map(item => {
+                const subtotal = item.unitPrice * item.qty;
+                total += subtotal;
+                return `
+                    <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-cream-50 border border-cream-200">
+                        <div class="w-12 h-12 rounded-xl bg-cream-200/70 flex items-center justify-center overflow-hidden shrink-0">
+                            <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                            <span class="hidden text-2xl">${item.emoji}</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-bold text-sm text-ink-900 truncate">${item.name}</p>
+                            <p class="text-xs font-semibold text-citrus-600">${formatRupiah(subtotal)}</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button onclick="updateCartQty('${item.name}', -1)" class="w-6 h-6 rounded-full bg-[#FFFDF8] border border-cream-300 text-xs font-bold flex items-center justify-center hover:bg-cream-200">−</button>
+                                <span class="text-xs font-bold w-6 text-center">${item.qty} kg</span>
+                                <button onclick="updateCartQty('${item.name}', 1)" class="w-6 h-6 rounded-full bg-[#FFFDF8] border border-cream-300 text-xs font-bold flex items-center justify-center hover:bg-cream-200">+</button>
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart('${item.name}')" aria-label="Hapus item" class="text-xs text-red-500 hover:text-red-700 font-bold p-1.5">Hapus</button>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.textContent = formatRupiah(total);
+        }
+
+        function checkoutFromCart() {
+            if (cart.length === 0) {
+                showToast('Keranjang masih kosong, pilih buah dulu!', '⚠️');
+                return;
+            }
+            const summary = cart.map(i => `${i.name} (${i.qty} kg)`).join(', ');
+            const total = cart.reduce((sum, i) => sum + i.unitPrice * i.qty, 0);
+            toggleCart();
+            navigate('pemesanan', cart[0].name);
+            document.getElementById('jumlah').value = cart[0].qty;
+            document.getElementById('pesan').value = `Pesanan keranjang: ${summary}. Estimasi total: ${formatRupiah(total)}`;
+            showToast('Data keranjang dimasukkan ke formulir pemesanan!');
+        }
+
+        // 8. Toast Notification (Pengganti alert)
+        function showToast(message, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 3200);
+        }
+
+        function handleOrderSubmit(e) {
+            e.preventDefault();
+            const nama = document.getElementById('nama').value;
+            const alamat = document.getElementById('alamat').value;
+            const email = document.getElementById('email').value;
+            const hp = document.getElementById('hp').value;
+            const produk = document.getElementById('produk').value;
+            const jumlah = parseInt(document.getElementById('jumlah').value, 10) || 1;
+            const tanggal = document.getElementById('tanggal').value;
+            const pesan = document.getElementById('pesan').value;
+            const metodeEl = document.querySelector('input[name="metode"]:checked');
+            const metode = metodeEl ? (metodeEl.value === 'ambil' ? 'Ambil di Toko' : 'Diantar') : 'Ambil di Toko';
+
+            // Tentukan item yang dibeli (dari keranjang jika ada, atau dari pilihan form)
+            let boughtItems = [];
+            if (cart.length > 0) {
+                boughtItems = cart.map(item => ({
+                    name: item.name,
+                    qty: item.qty,
+                    unitPrice: item.unitPrice,
+                    subtotal: item.unitPrice * item.qty
+                }));
+            } else {
+                const selectedFruit = fruits.find(f => f.name === produk);
+                const unitPrice = selectedFruit ? parsePrice(selectedFruit.price) : 0;
+                boughtItems = [{
+                    name: produk,
+                    qty: jumlah,
+                    unitPrice: unitPrice,
+                    subtotal: unitPrice * jumlah
+                }];
+            }
+
+            const total = boughtItems.reduce((sum, i) => sum + i.subtotal, 0);
+            const orderId = 'BSS-' + Date.now().toString().slice(-6);
+            const orderDate = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+
+            // Simpan data struk terakhir untuk diunduh
+            lastReceipt = {
+                orderId,
+                orderDate,
+                nama,
+                alamat,
+                email,
+                hp,
+                tanggal,
+                metode,
+                pesan,
+                items: boughtItems,
+                total
+            };
+
+            // Kosongkan keranjang belanja setelah terbeli
+            cart = [];
+            updateCartBadge();
+            renderCart();
+
+            // Reset formulir & tampilkan popup struk
+            e.target.reset();
+            showReceipt(lastReceipt);
+            showToast(`Terima kasih ${nama}! Pesanan berhasil diproses.`);
+        }
+
+        // 9. Popup Struk & Download Struk
+        let lastReceipt = null;
+
+        function showReceipt(receipt) {
+            const content = document.getElementById('receipt-content');
+            const itemsHtml = receipt.items.map(item => `
+                <div class="flex items-start justify-between gap-2 text-xs">
+                    <div>
+                        <p class="font-bold text-ink-900">${item.name}</p>
+                        <p class="text-ink-600">${item.qty} kg × ${formatRupiah(item.unitPrice)}</p>
+                    </div>
+                    <p class="font-bold text-ink-900">${formatRupiah(item.subtotal)}</p>
+                </div>
+            `).join('');
+
+            content.innerHTML = `
+                <div class="text-center pb-3 border-b border-dashed border-cream-300">
+                    <p class="font-extrabold text-base text-ink-900">🍍 BUAH SEGAR SERUYAN</p>
+                    <p class="text-xs text-ink-600">Jl. A. Yani, Kuala Pembuang II, Seruyan Hilir</p>
+                    <p class="text-xs text-ink-600">Telp/WA: 0857-5210-7635</p>
+                </div>
+
+                <div class="space-y-1.5 text-xs pb-3 border-b border-dashed border-cream-300">
+                    <div class="flex justify-between"><span class="text-ink-600">No. Struk</span><span class="font-bold text-ink-900">${receipt.orderId}</span></div>
+                    <div class="flex justify-between"><span class="text-ink-600">Waktu</span><span class="font-semibold text-ink-900">${receipt.orderDate}</span></div>
+                    <div class="flex justify-between"><span class="text-ink-600">Pembeli</span><span class="font-semibold text-ink-900">${receipt.nama}</span></div>
+                    <div class="flex justify-between"><span class="text-ink-600">No. HP</span><span class="font-semibold text-ink-900">${receipt.hp}</span></div>
+                    <div class="flex justify-between"><span class="text-ink-600">Metode</span><span class="font-semibold text-sage-700">${receipt.metode}</span></div>
+                    <div class="flex justify-between"><span class="text-ink-600">Tgl Ambil/Kirim</span><span class="font-semibold text-ink-900">${receipt.tanggal}</span></div>
+                </div>
+
+                <div class="space-y-2.5 pb-3 border-b border-dashed border-cream-300">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-ink-600">Rincian Pesanan</p>
+                    ${itemsHtml}
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-sm font-extrabold text-ink-900">TOTAL</span>
+                    <span class="text-lg font-extrabold text-sage-700">${formatRupiah(receipt.total)}</span>
+                </div>
+
+                ${receipt.pesan ? `<div class="p-3 rounded-2xl bg-cream-100/80 border border-cream-200 text-xs text-ink-600"><span class="font-bold text-ink-900">Catatan:</span> ${receipt.pesan}</div>` : ''}
+            `;
+
+            const backdrop = document.getElementById('receipt-backdrop');
+            const modal = document.getElementById('receipt-modal');
+            backdrop.style.display = 'block';
+            modal.style.display = 'flex';
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                modal.classList.remove('opacity-0', 'pointer-events-none', 'scale-95');
+            });
+        }
+
+        function closeReceipt() {
+            const backdrop = document.getElementById('receipt-backdrop');
+            const modal = document.getElementById('receipt-modal');
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-0', 'pointer-events-none', 'scale-95');
+            setTimeout(() => {
+                if (modal.classList.contains('opacity-0')) {
+                    backdrop.style.display = 'none';
+                    modal.style.display = 'none';
+                }
+            }, 300);
+        }
+
+        function downloadReceipt() {
+            if (!lastReceipt) return;
+            const r = lastReceipt;
+            const lines = [
+                '====================================',
+                '        BUAH SEGAR SERUYAN          ',
+                ' Jl. A. Yani, Kuala Pembuang II     ',
+                ' Kec. Seruyan Hilir, Kalteng        ',
+                ' Telp/WA: 0857-5210-7635            ',
+                '====================================',
+                `No. Struk   : ${r.orderId}`,
+                `Waktu       : ${r.orderDate}`,
+                `Nama        : ${r.nama}`,
+                `Alamat      : ${r.alamat}`,
+                `Email       : ${r.email}`,
+                `No. HP      : ${r.hp}`,
+                `Metode      : ${r.metode}`,
+                `Tgl Ambil   : ${r.tanggal}`,
+                '------------------------------------',
+                'RINCIAN PESANAN:',
+                ...r.items.map(i => `- ${i.name} (${i.qty} kg x ${formatRupiah(i.unitPrice)}) = ${formatRupiah(i.subtotal)}`),
+                '------------------------------------',
+                `TOTAL       : ${formatRupiah(r.total)}`,
+                ...(r.pesan ? ['------------------------------------', `Catatan     : ${r.pesan}`] : []),
+                '====================================',
+                '  Terima kasih atas pesanan Anda!   ',
+                '===================================='
+            ];
+
+            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Struk-${r.orderId}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Struk ${r.orderId} berhasil diunduh!`);
+        }
+
+        // Jalankan saat halaman selesai dimuat
+        window.addEventListener('load', () => {
+            initData();
+            navigate('beranda');
+
+            // Pastikan overlay yang tertutup benar-benar tidak memblokir klik
+            const cartBackdrop = document.getElementById('cart-backdrop');
+            const receiptBackdrop = document.getElementById('receipt-backdrop');
+            const receiptModal = document.getElementById('receipt-modal');
+            if (cartBackdrop) cartBackdrop.style.display = 'none';
+            if (receiptBackdrop) receiptBackdrop.style.display = 'none';
+            if (receiptModal) receiptModal.style.display = 'none';
+
+            // Pastikan semua input di form pemesanan selalu bisa diklik & diisi
+            const orderForm = document.getElementById('order-form');
+            if (orderForm) {
+                orderForm.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                }, true);
+            }
+
+            ['nama', 'alamat', 'email', 'hp', 'jumlah', 'tanggal', 'pesan'].forEach((id) => {
+                const input = document.getElementById(id);
+                if (!input) return;
+                input.disabled = false;
+                input.readOnly = false;
+                input.tabIndex = 0;
+                const forceFocus = (ev) => {
+                    ev.stopPropagation();
+                    requestAnimationFrame(() => {
+                        input.focus({ preventScroll: true });
+                    });
+                };
+                input.addEventListener('mousedown', forceFocus);
+                input.addEventListener('touchstart', forceFocus, { passive: true });
+                input.addEventListener('click', forceFocus);
+            });
+        });
+    </script>
+</body>
+</html>
